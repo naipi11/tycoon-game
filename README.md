@@ -1,3 +1,7 @@
+[![make.fun · best-tycoon-game-20261203-0400](https://make.fun/badge/best-tycoon-game-20261203-0400.svg)](https://make.fun/bounty/best-tycoon-game-20261203-0400?utm_source=github&utm_medium=readme&utm_campaign=best-tycoon-game-20261203-0400)
+[![rank](https://make.fun/badge/best-tycoon-game-20261203-0400/naipi11/tycoon-game/rank.svg)](https://make.fun/bounty/best-tycoon-game-20261203-0400/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-tycoon-game-20261203-0400)
+[![reward](https://make.fun/badge/best-tycoon-game-20261203-0400/naipi11/tycoon-game/reward.svg)](https://make.fun/bounty/best-tycoon-game-20261203-0400?utm_source=github&utm_medium=readme&utm_campaign=best-tycoon-game-20261203-0400)
+
 # Lantern Market Tycoon 灯火市集大亨
 
 A make.fun entry for **best-tycoon-game-20261203-0400**: a complete HTML5/JS
