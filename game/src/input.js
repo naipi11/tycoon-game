@@ -6,8 +6,9 @@ import { BUILD_ORDER } from './config.js';
 import { hitTest } from './render.js';
 import {
   PHASE_BUILD, SCREEN_OVER, SCREEN_PROFIT, SCREEN_TITLE,
-  buildOn, demolishPlot, endDay, hireStaff, nextDay, restart, startDay,
-  startGame, upgradePlot,
+  adjustOrder, bookCinema, buildOn, buildOnCredit, buyAllotment, buyBulkPack, buyContract, buyStock, cyclePrice,
+  demolishPlot, endDay, hireForQueue, hireStaff, nextDay, pinUpgrade, placeOrder, releasePinAndBook, restart, startDay, startGame,
+  upgradePlot,
 } from './world.js';
 import { playSfx } from './audio.js';
 
@@ -60,6 +61,24 @@ export function handleClick(world, x, y) {
     nextDay(world);
     return;
   }
+  // Tomorrow's order: adjust a shop's packs, or place the whole order.
+  if (hit.kind === 'orderMinus') {
+    adjustOrder(world, hit.type, -1);
+    return;
+  }
+  if (hit.kind === 'orderPlus') {
+    adjustOrder(world, hit.type, 1);
+    return;
+  }
+  if (hit.kind === 'placeOrder') {
+    fail(world, placeOrder(world));
+    return;
+  }
+  // The queue diagnosis: hire a clerk at the worst queue shop.
+  if (hit.kind === 'hireQueue') {
+    fail(world, hireForQueue(world));
+    return;
+  }
   if (hit.kind === 'restart') {
     restart(world);
     return;
@@ -73,7 +92,7 @@ export function handleClick(world, x, y) {
     return;
   }
   if (hit.kind === 'help') {
-    world.message = 'Build shops, open the market, settle each day. Goal: $5,000 by Day 30.';
+    world.message = 'Build for cash or on credit (40% down), set prices (P), order stock (B), a 3-day deal (C), a bulk pack on a toy craze (G), or the weekly toy allotment (A). Pin an upgrade to protect its cash (V); book the cinema before a tour bus opens (R). Goal: $5,000 by Day 30.';
     world.messageTime = 5;
     return;
   }
@@ -88,8 +107,48 @@ export function handleClick(world, x, y) {
     fail(world, buildOn(world, world.selectedPlot, world.selectedBuild));
     return;
   }
+  if (hit.kind === 'credit') {
+    fail(world, buildOnCredit(world, world.selectedPlot, world.selectedBuild));
+    return;
+  }
   if (hit.kind === 'upgrade') {
     fail(world, upgradePlot(world, world.selectedPlot));
+    return;
+  }
+  if (hit.kind === 'price') {
+    fail(world, cyclePrice(world, world.selectedPlot));
+    return;
+  }
+  if (hit.kind === 'contract') {
+    fail(world, buyContract(world, world.selectedPlot));
+    return;
+  }
+  if (hit.kind === 'buyStock') {
+    fail(world, buyStock(world, world.selectedPlot));
+    return;
+  }
+  if (hit.kind === 'bulk') {
+    fail(world, buyBulkPack(world));
+    return;
+  }
+  if (hit.kind === 'book') {
+    fail(world, bookCinema(world));
+    return;
+  }
+  // The decision card's two options: the top line buys the pinned
+  // upgrade now, the bottom line releases the pin and books the bus
+  // in one action. Both are labelled with what they leave behind.
+  if (hit.kind === 'cardUpgrade') {
+    if (!world.pinned) return;
+    fail(world, upgradePlot(world, world.pinned.plot));
+    return;
+  }
+  if (hit.kind === 'cardBook') {
+    fail(world, releasePinAndBook(world));
+    return;
+  }
+  if (hit.kind === 'allotment') {
+    fail(world, buyAllotment(world));
     return;
   }
   if (hit.kind === 'hire') {
@@ -174,6 +233,44 @@ export function handleKey(world, event) {
   }
   if ((key === 'h' || key === 'H') && world.selectedPlot >= 0) {
     fail(world, hireStaff(world, world.selectedPlot));
+    return;
+  }
+  if ((key === 'p' || key === 'P') && world.selectedPlot >= 0) {
+    fail(world, cyclePrice(world, world.selectedPlot));
+    return;
+  }
+  if ((key === 'b' || key === 'B') && world.selectedPlot >= 0) {
+    fail(world, buyStock(world, world.selectedPlot));
+    return;
+  }
+  if ((key === 'c' || key === 'C') && world.selectedPlot >= 0) {
+    fail(world, buyContract(world, world.selectedPlot));
+    return;
+  }
+  if (key === 'g' || key === 'G') {
+    fail(world, buyBulkPack(world));
+    return;
+  }
+  if (key === 'a' || key === 'A') {
+    fail(world, buyAllotment(world));
+    return;
+  }
+  if ((key === 'v' || key === 'V') && world.selectedPlot >= 0) {
+    fail(world, pinUpgrade(world, world.selectedPlot));
+    return;
+  }
+  if (key === 'r' || key === 'R') {
+    fail(world, bookCinema(world));
+    return;
+  }
+  // The upgrade plan is the player's, not the demo's: T cycles the
+  // cash buffer kept on hand before an upgrade ($600 / $300 / $0).
+  // The banner's next-investment day is computed against this buffer,
+  // so changing it changes the plan the offer shows.
+  if (key === 't' || key === 'T') {
+    world.upgradeBuffer = world.upgradeBuffer >= 600 ? 300 : world.upgradeBuffer >= 300 ? 0 : 600;
+    world.message = world.upgradeBuffer > 0 ? `Upgrade buffer: keep $${world.upgradeBuffer} on hand before upgrading` : 'Upgrade buffer: $0 — upgrade whenever you hold the cost';
+    world.messageTime = 3;
     return;
   }
   if (key === ' ') {

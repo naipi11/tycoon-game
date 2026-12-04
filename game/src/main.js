@@ -28,6 +28,8 @@ if (shot) {
   setMuted(true);
   world.muted = true;
   stageShot(shot, world);
+  // ?ledger=1 opens the ledger over the staged scene (the audit view).
+  if (params.get('ledger')) world.showLedger = true;
   render(ctx, world);
   window.__ready = true;
   document.title = `Lantern Market Tycoon — shot ${shot}`;
